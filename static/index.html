@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Visitor Management System — Track visitor entry and exit with real-time analytics, QR codes, and photo capture.">
+    <title>VMS — Visitor Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- ─── Sidebar Navigation ─────────────────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 12l2 2 4-4"/>
+                        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">VMS</span>
+                    <span class="logo-subtitle">Visitor Management</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-page="dashboard" id="nav-dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-item" data-page="checkin" id="nav-checkin">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                <span>Check In</span>
+            </button>
+            <button class="nav-item" data-page="active" id="nav-active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Active Visitors</span>
+            </button>
+            <button class="nav-item" data-page="history" id="nav-history">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Visit History</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="clock" id="live-clock"></div>
+            <div class="clock-date" id="live-date"></div>
+        </div>
+    </aside>
+
+    <!-- ─── Mobile Header ──────────────────────────────────────────── -->
+    <header class="mobile-header" id="mobile-header">
+        <button class="hamburger" id="hamburger-btn" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="mobile-logo">VMS</div>
+    </header>
+
+    <!-- ─── Main Content ───────────────────────────────────────────── -->
+    <main class="main-content" id="main-content">
+
+        <!-- ─── Dashboard Page ─────────────────────────────────────── -->
+        <section class="page active" id="page-dashboard">
+            <div class="page-header">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p class="page-desc">Real-time overview of visitor activity</p>
+                </div>
+                <button class="btn btn-primary btn-glow" onclick="navigateTo('checkin')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    New Check-In
+                </button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="stats-grid">
+                <div class="stat-card stat-active">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-active">0</span>
+                        <span class="stat-label">Currently In-Building</span>
+                    </div>
+                    <div class="stat-pulse"></div>
+                </div>
+                <div class="stat-card stat-today">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-today">0</span>
+                        <span class="stat-label">Total Visitors Today</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-checkout">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-checkout">0</span>
+                        <span class="stat-label">Checked Out Today</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-total">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-total">0</span>
+                        <span class="stat-label">All-Time Visits</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Recent Activity</h2>
+                    <button class="btn btn-ghost" onclick="loadDashboard()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        Refresh
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="recent-table">
+                        <thead>
+                            <tr>
+                                <th>Visitor</th>
+                                <th>Host</th>
+                                <th>Purpose</th>
+                                <th>Entry Time</th>
+                                <th>Exit Time</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-table-body">
+                            <tr class="empty-row"><td colspan="7">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Check-In Page ──────────────────────────────────────── -->
+        <section class="page" id="page-checkin">
+            <div class="page-header">
+                <div>
+                    <h1>Visitor Check-In</h1>
+                    <p class="page-desc">Register a new visitor and generate a badge</p>
+                </div>
+            </div>
+
+            <div class="checkin-layout">
+                <div class="card checkin-form-card">
+                    <div class="card-header">
+                        <h2>Visitor Details</h2>
+                    </div>
+                    <form id="checkin-form" autocomplete="off">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="ci-name">Full Name <span class="required">*</span></label>
+                                <input type="text" id="ci-name" placeholder="Enter visitor's full name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ci-phone">Phone Number <span class="required">*</span></label>
+                                <input type="tel" id="ci-phone" placeholder="e.g. 9876543210" required>
+                                <button type="button" class="lookup-btn" id="lookup-btn" onclick="lookupVisitor()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                    Lookup
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <label for="ci-email">Email <span class="optional">(optional)</span></label>
+                                <input type="email" id="ci-email" placeholder="visitor@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="ci-host">Host Name <span class="required">*</span></label>
+                                <input type="text" id="ci-host" placeholder="Who are they visiting?" required>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="ci-purpose">Purpose of Visit <span class="required">*</span></label>
+                                <select id="ci-purpose" required>
+                                    <option value="">Select purpose...</option>
+                                    <option value="Meeting">Meeting</option>
+                                    <option value="Interview">Interview</option>
+                                    <option value="Delivery">Delivery</option>
+                                    <option value="Maintenance">Maintenance</option>
+                                    <option value="Personal Visit">Personal Visit</option>
+                                    <option value="Official Work">Official Work</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <!-- Photo Capture -->
+                            <div class="form-group full-width">
+                                <label>Visitor Photo <span class="optional">(optional)</span></label>
+                                <div class="photo-capture" id="photo-capture-area">
+                                    <video id="camera-preview" autoplay playsinline></video>
+                                    <canvas id="camera-canvas" style="display:none;"></canvas>
+                                    <img id="captured-photo" style="display:none;" alt="Captured visitor photo">
+                                    <div class="photo-controls">
+                                        <button type="button" class="btn btn-ghost" id="start-camera-btn" onclick="startCamera()">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                            Open Camera
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" id="capture-btn" onclick="capturePhoto()" style="display:none;">
+                                            📸 Capture
+                                        </button>
+                                        <button type="button" class="btn btn-ghost" id="retake-btn" onclick="retakePhoto()" style="display:none;">
+                                            🔄 Retake
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="reset" class="btn btn-ghost">Clear Form</button>
+                            <button type="submit" class="btn btn-primary btn-glow btn-large" id="checkin-submit-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                                Check In Visitor
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Success Card (shown after check-in) -->
+                <div class="card checkin-success-card" id="checkin-success" style="display:none;">
+                    <div class="success-content">
+                        <div class="success-icon">✅</div>
+                        <h2>Check-In Successful!</h2>
+                        <div class="badge-display">
+                            <span class="badge-label">Badge Number</span>
+                            <span class="badge-value" id="success-badge">—</span>
+                        </div>
+                        <div class="success-details">
+                            <p><strong>Name:</strong> <span id="success-name">—</span></p>
+                            <p><strong>Host:</strong> <span id="success-host">—</span></p>
+                            <p><strong>Entry Time:</strong> <span id="success-time">—</span></p>
+                        </div>
+                        <div class="qr-display" id="qr-display">
+                            <p class="qr-label">Scan QR Code to Check-Out</p>
+                            <img id="qr-image" alt="QR Code for checkout" />
+                        </div>
+                        <button class="btn btn-primary" onclick="resetCheckin()">Check In Another Visitor</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Active Visitors Page ───────────────────────────────── -->
+        <section class="page" id="page-active">
+            <div class="page-header">
+                <div>
+                    <h1>Active Visitors</h1>
+                    <p class="page-desc">Currently in the building</p>
+                </div>
+                <button class="btn btn-ghost" onclick="loadActiveVisitors()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    Refresh
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table class="data-table" id="active-table">
+                        <thead>
+                            <tr>
+                                <th>Badge</th>
+                                <th>Visitor Name</th>
+                                <th>Phone</th>
+                                <th>Host</th>
+                                <th>Purpose</th>
+                                <th>Entry Time</th>
+                                <th>Elapsed</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="active-table-body">
+                            <tr class="empty-row"><td colspan="8">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Visit History Page ─────────────────────────────────── -->
+        <section class="page" id="page-history">
+            <div class="page-header">
+                <div>
+                    <h1>Visit History</h1>
+                    <p class="page-desc">Complete log of all visits</p>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card filter-card">
+                <div class="filter-row">
+                    <div class="form-group">
+                        <label for="filter-search">Search</label>
+                        <input type="text" id="filter-search" placeholder="Name or phone...">
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-status">Status</label>
+                        <select id="filter-status">
+                            <option value="">All</option>
+                            <option value="ACTIVE">Active</option>
+                            <option value="COMPLETED">Completed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-date">Date</label>
+                        <input type="date" id="filter-date">
+                    </div>
+                    <button class="btn btn-primary" onclick="loadHistory()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        Search
+                    </button>
+                    <button class="btn btn-ghost" onclick="clearFilters()">Clear</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table class="data-table" id="history-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Visitor</th>
+                                <th>Phone</th>
+                                <th>Host</th>
+                                <th>Purpose</th>
+                                <th>Entry</th>
+                                <th>Exit</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body">
+                            <tr class="empty-row"><td colspan="9">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ─── Toast Notification Container ───────────────────────────── -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ─── Checkout Confirmation Modal ────────────────────────────── -->
+    <div class="modal-overlay" id="checkout-modal" style="display:none;">
+        <div class="modal">
+            <div class="modal-icon">👋</div>
+            <h3>Confirm Check-Out</h3>
+            <p>Check out <strong id="modal-visitor-name">—</strong>?</p>
+            <div class="modal-details" id="modal-details"></div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" id="modal-confirm-btn">Confirm Check-Out</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
